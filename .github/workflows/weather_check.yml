@@ -1,0 +1,29 @@
+name: Перевірка погоди (без постів)
+
+# Показує в лозі прогноз і попередження на завтра. Нічого не надсилає в Telegram.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Weather for tomorrow
+        env:
+          TG_BOT_TOKEN: dry
+          GCAL_ICS_URL: dry
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, calendar_bot as c
+          d = c.now_kyiv().date() + dt.timedelta(days=1)
+          w = c.get_weather_dnipro(d)
+          print("DATE", d)
+          print("WEATHER", json.dumps(w, ensure_ascii=False))
+          print("BLOCK", c.format_weather_block(d, "завтра", w))
+          print("ALERT", c.format_weather_alert(d, w))
+          PY
